@@ -8,6 +8,7 @@ Status: design exploration, 2026-12-11. This file records discussion, not a Code
 - Grid-based, first-person RPG with discrete movement and true turn-based simulation. The player can think indefinitely without in-game time passing.
 - Pure 2D perspective graphics, not a 3D world with a pixel filter. Classic Eye of the Beholder-style low-resolution, chunky pixel art; assembling the viewport should be engine work, not manual compositing for each map location.
 - Native presentation is 480x270 pixels (16:9), with exact 4x scaling to 1920x1080 and nearest-neighbour rendering. Exact viewport and UI subdivision remain open.
+- Environmental art uses a consistent perspective geometry across games, with mixed environment sets and separately compositable decorations. The owner's initial art-production approach is a Unity capture scene with a camera at the final viewport resolution, antialiasing disabled and suitable lighting. Unity is an offline art tool, not a runtime dependency. See ART_PIPELINE.md.
 - Party-based play is essential. Characters have meaningful independent actions and timing. Both the player party and enemy groups can use formations, with multiple enemies sharing one grid cell and threats approaching from different directions. Formation-based protection, positional bonuses and adjacency-based abilities should be supported as optional game mechanics, not mandatory restrictions. Exact party sizes, formation slots and targeting rules remain open.
 - Moving one grid step or turning costs 10 TU. In non-combat the party advances directly without individual actor passes; elapsed simulation time still affects poison, torch consumption and other time-based systems. In combat movement/turning delays every party member equally. New combat from non-combat calculates opening initiative; additional threats in an ongoing combat do not reset the schedule. See TIMING_DESIGN.md for confirmed behavior and remaining edge cases.
 - Initial initiative considers factors such as surprise and character speed. The chosen action determines how soon that entity can act again. Quick actions can occur more often than slow actions. See TIMING_DESIGN.md.
@@ -35,6 +36,8 @@ Previous C# conventions to retain if confirmed: one class per file by default, f
 - Authored 2D layers for floor, ceiling/sky, front/side walls, doors/openings, edge fixtures, scenery, ground items, entities and effects. Support transparency and optional authored distance variants to preserve pixel art; scaling fallback and palette/light treatment to be decided.
 - Keep map geometry, visibility, collision and simulation separate from art asset IDs. Renderer should show the same authoritative map state that movement, LOS and interaction use.
 - A perspective asset contract and a viewport workbench are attractive future tools: slot templates, asset preview, missing-piece checks, walk/turn through representative layouts. Decide the geometry and art specs before asking the owner to produce assets. Initial prototypes should provide their own replaceable placeholders.
+
+See [ART_PIPELINE.md](ART_PIPELINE.md) for the approved art direction and proposed capture/asset contract. The renderer and art rig should share a single perspective specification.
 
 ## Grid/world model (proposed)
 

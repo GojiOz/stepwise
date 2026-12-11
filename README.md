@@ -11,6 +11,8 @@ A reusable, data-driven engine for classic grid-based, first-person, turn-based 
 
 - [SPATIAL_COMBAT.md](SPATIAL_COMBAT.md): party and enemy formations, spatial targeting and grouped sprite presentation.
 
+- [ART_PIPELINE.md](ART_PIPELINE.md): interchangeable 2D perspective assets, mixed environments, overlays and proposed Unity capture workflow.
+
 The notebook distinguishes user-confirmed decisions from proposals. Examples are illustrative, not content requirements or final balance values. Update the relevant design document as decisions are made; do not treat an open proposal as an implementation instruction.
 
 ## Reference points
