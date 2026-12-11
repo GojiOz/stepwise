@@ -14,13 +14,21 @@ The owner's revised mockup gives the log more height (and less width than the pr
 | Navigation/system (tentative) | 320 | 180 | 160 | 45 |
 | Contextual information (tentative) | 320 | 225 | 160 | 45 |
 
-Coordinates are top-left, rectangles nonoverlapping, borders/padding included within UI allocations. The viewport remains a full 320x200 render area; if a decorative frame is desired it must not change the capture projection or clip meaningful content without explicit agreement. The right tactical region totals 160x90. Its equal split is the owner's suggested starting point, not a mandatory allocation for every game.
+Coordinates are top-left, rectangles nonoverlapping, borders/padding included within UI allocations. The viewport remains a full unframed 320x200 content area, a window into the world. Bevels/borders belong to surrounding UI panels and fit inside their allocations. Thickness and skin remain flexible; the rough mockup does not fix them. Do not encroach on the viewport. The right tactical region totals 160x90. Its equal split is the owner's suggested starting point, not a mandatory allocation for every game.
 
 The party reference arrangement is 2 columns by 3 rows, each panel 80x60 native pixels (320x240 at presentation resolution). The owner tested visual fit by adapting the classic Eye of the Beholder character panels in a discussion mockup. Do not import reference-game artwork into the engine. Six panels are a reference arrangement, not a hardcoded maximum party size or a required starting roster.
 
+## Agreed character panel structure
+
+Each 80x60 reference panel has a name strip at top, portrait at middle left, two vertically arranged action buttons at middle right, and HP at bottom. Exact subrectangle dimensions and bevel thickness remain open.
+
+The two action buttons are player-customizable shortcuts to available character actions, not fixed hand/equipment slots. Sensible equipment-derived defaults are a proposed convenience, not a restriction on player choice. Use the same scheduler, costs, targeting and eligibility as all other actions. Assigning or inspecting shortcuts does not advance TU; committing an action uses its normal rules. Preserve shortcut assignment as character-specific state when persistence is implemented (proposed). If a bound action becomes unavailable, show it as unavailable rather than silently substituting a different action (proposed). Detailed assignment UX and form-specific binding behavior remain open.
+
 ## Proposed panel contents and interaction
 
-Party panels: short name, portrait (can vary by form), health, important secondary resource or status, current weapon/action shortcut if space permits, readiness/active highlight and compact damage/healing feedback. Exact priorities and internal layout remain open. Keep font and icons crisp and readable at native size, use original replaceable assets. Portrait selection may lead to a dedicated character sheet or inventory; exact mouse/keyboard/controller workflow undecided. Do not require all optional rules to be visible in every game.
+Optional presentation details for party panels: short name, portrait (can vary by form), health, important secondary resource or status, current weapon/action shortcut if space permits, readiness/active highlight and compact damage/healing feedback. Exact priorities and internal layout remain open. Keep font and icons crisp and readable at native size, use original replaceable assets. Portrait selection may lead to a dedicated character sheet or inventory; exact mouse/keyboard/controller workflow undecided. Do not require all optional rules to be visible in every game.
+
+Readiness can be shown through highlights and disabled states without adding another permanent row; detailed TU can appear in contextual information. Portrait selection and detailed character menus remain proposals.
 
 Navigation/system panel: movement and turning controls plus system shortcuts (e.g. inventory, map, camp, options). Context panel: initiative preview, selected target/action information or contextual commands as needed; consider compact queue with overflow rather than shrinking text or implying the entire queue fits. Persistent action readiness should remain discoverable even when context changes. Message/combat log: chronological feedback, scrolling/history and readable wrapped lines; no need to fit the entire history in the region. UI actions that merely inspect information do not advance TU.
 
