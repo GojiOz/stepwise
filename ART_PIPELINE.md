@@ -1,6 +1,6 @@
 # Stepwise: perspective art and capture pipeline
 
-Status: living design, 2026-12-11. Not an implementation commission.
+Status: living design, 2026-12-12. Not an implementation commission.
 
 ## Agreed direction
 
@@ -24,7 +24,18 @@ Capture individual slot surfaces/fixtures against transparent backgrounds where 
 
 A small capture automation tool could place selected geometry in each required slot, render, name, export and preview the result; initially manual captures and a reference template are sufficient. Prefer an optional Unity-side helper or documented scene recipe rather than requiring Unity for engine builds. Art resources remain replaceable and owner-supplied when desired; Codex should provide initial original placeholders and not depend on owner's asset library.
 
-## Candidate planar surface capture using position ID masks
+## Preferred prototype workflow: direct automated slot capture
+
+Owner reconsideration, 2026-12-12: once positioning and rendering are automated, individual captures no longer impose individual manual work. Prefer a single isolated representative floor tile, ceiling tile, wall segment, overlay or prop, moved/rotated through the canonical supported positions and orientations. Export each directly as a transparent native 320x200 PNG, registered to the fixed camera, in a deterministic folder/filename layout. No color-ID segmentation, reflection or cropping is required for the baseline workflow.
+
+- Use one shared geometry/slot manifest describing relative cell/edge positions, orientation, capture projection version, and supported slots. Include partially visible positions and current-cell surfaces where appropriate; derive the list from the agreed bounded frustum/coverage rather than guessing a fixed count. The capture tool, runtime renderer and validation tool consume compatible slot definitions.
+- The Unity tool accepts camera and source geometry/prefab references, material selection, category, asset ID and output directory; iterates slot transforms; isolates the source geometry; renders at 1x; writes a lossless RGBA PNG and manifest entry per required slot. For props and fixtures optionally iterate explicit orientations and state/frame variants. Actual handed captures are preferred. Restore original scene/render state after completion or failure.
+- Transparent background and reliable alpha are required for direct composition; validate the chosen Unity render pipeline. If a transparent capture is not reliable, a separate coverage/alpha pass is a fallback distinct from the earlier multi-position ID-mask scheme. Ensure no neighboring geometry or unwanted background pixels are baked into isolated pieces. Use consistent lighting, UV alignment and geometry dimensions. Validate adjoining isolated pieces for cracks, overlap and material seams against complete reference views.
+- Initial assets can remain full-viewport PNGs. The owner observes a sample 320x200 PNG of approximately 3.5 KB; compressed file sizes vary by content. On-disk size does not equal decoded RGBA texture memory (256000 bytes per 320x200 texture before overhead). Keep simple storage and registration first, then profile and consider lazy loading, bounded texture caching, cropping with integer offsets or atlas packing only where useful. No need to require an offline extractor merely for cropping.
+- Provide asset validation and composite preview even without an extraction stage: verify geometry version, dimensions, expected slots, unique IDs, alpha, missing/empty required images, and reconstruction/occlusion in representative maps. Whole-sprite ordering limits for complex protruding geometry remain open.
+- The earlier mask/batched passes below are retained as optional alternatives if profiling or a material needing continuous world-space texture makes them worthwhile. They are not required for the first prototype. The direct capture workflow remains to be tested; do not assume its capture time or exact PNG size.
+
+## Alternative planar surface capture using position ID masks (optional, superseded as baseline)
 
 Owner proposal: instead of individually capturing potentially dozens of floor and ceiling pieces per material, capture a complete unobstructed tiled plane and provide an image that identifies which pixels belong to each grid position. This is a promising production method to validate, not a tested implementation.
 
@@ -35,7 +46,7 @@ Owner proposal: instead of individually capturing potentially dozens of floor an
 - Fixed camera-centred mid-wall geometry may permit a vertically flipped floor mask for the ceiling, but validate pixel ownership and rounding or capture separate masks. Changed projection, elevation, sloped surfaces or differing geometry require a compatible new mask. Lighting should not bake in neighbouring geometry/materials that may change at runtime; per-cell tint or authored variants remain candidates.
 - Owner estimates 35 or more positions per plane depending on view coverage. Actual count depends on final frustum and selected depth/lateral bounds and includes partially visible cells. The tool should derive occupied IDs from the agreed slot map rather than assume 35. Consider explicit fog/backdrop beyond the finite drawn range.
 
-## Candidate wall batching and automated tileset capture
+## Alternative wall batching and automated tileset capture (optional)
 
 Owner proposal, 2026-12-12: extend planar ID-mask extraction to basic wall surfaces using separate capture passes, then automate the entire rig. This is a proposed production workflow, not a verified implementation or final slot count.
 
@@ -51,7 +62,7 @@ Owner proposal, 2026-12-12: extend planar ID-mask extraction to basic wall surfa
 - Owner's proposed starting schedule is six facing-wall captures, moving the strip one grid cell farther away each time. With a centred camera this can cover boundary depths at 0.5, 1.5, 2.5, 3.5, 4.5 and 5.5 cells from camera, subject to final depth convention. Mask extraction yields each visible lateral segment at each depth. Capture only the visible face toward the camera; map edge orientation determines which artwork is used.
 - Floor and ceiling each use one unobstructed full-plane pass per material as described above. Combined batches yield a complete basic environment surface set without manually capturing each position. Distinct masks per capture configuration are reusable across compatible material renders. Nonplanar objects, doors, protruding decorations and asymmetric geometry may need specialized passes and/or their own masks; do not imply basic wall masks can extract arbitrary silhouettes or overlapping objects.
 
-### Proposed Unity capture tools
+### Earlier batched Unity capture tool proposal
 
 Two owner-proposed complementary helpers, potentially combined in a single editor window later:
 
@@ -62,7 +73,7 @@ An offline extractor consumes the captures and matching masks/manifest and produ
 
 ## Candidate overlay, fixture and prop capture
 
-Owner agrees the automated capture approach should extend beyond basic surfaces. Proposed categories and methods (not yet validated):
+Owner agrees the automated capture approach should extend beyond basic surfaces. Direct isolated captures are preferred; masks and non-overlapping batching are optional. Proposed categories and methods (not yet validated):
 
 - Flat overlays (signs, grime, cracks, floor markings): attached to a canonical surface plane; reuse matching perspective slots and masks where projected coverage is identical, while preserving the overlay's own alpha. Export independently of underlying materials. Do not replace transparent overlay pixels with opaque base-surface pixels. Author consistent UVs, orientation and overlay registration.
 - Surface fixtures (torches, switches, pipes, doors): anchor relative to an edge or surface. Capture isolated geometry at required positions/orientations and authored states (e.g. switch up/down, door closed/open). Protruding silhouettes may extend beyond the base plane mask; use their own alpha/coverage and capture individual positions or batches with demonstrably non-overlapping silhouettes. Keep geometry, interaction and state independent of the artwork.
@@ -85,5 +96,5 @@ Owner agrees the automated capture approach should extend beyond basic surfaces.
 
 - Exact internal UI styling and interactions (see UI_DESIGN.md); the reference viewport dimensions are settled.
 - Canonical camera projection/FOV, cell/wall/eye-height proportions, visible depth and lateral slots, and occlusion at open rooms and corners.
-- Full viewport transparent layers versus cropped assets and metadata, required slot inventory, door animation representation and optional sprite scaling. Validate planar and non-mirrored side-wall/facing-wall ID-mask extraction, optional reflection eligibility and coverage before making them the required art contract.
+- Full viewport transparent layers versus cropped assets and metadata, required slot inventory, door animation representation and optional sprite scaling. Validate direct isolated capture, transparency, registration, seams and coverage first. Mask extraction, batching and reflection are optional alternatives, not required art contract elements.
 - Lighting style, transparency capture method, automated export and workbench scope. Owner's Unity rig is an intended experiment, not something already built or tested.
