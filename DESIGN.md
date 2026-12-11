@@ -7,7 +7,7 @@ Status: design exploration, 2026-12-11. This file records discussion, not a Code
 - Working title and repository: Stepwise.
 - Grid-based, first-person RPG with discrete movement and true turn-based simulation. The player can think indefinitely without in-game time passing.
 - Pure 2D perspective graphics, not a 3D world with a pixel filter. Classic Eye of the Beholder-style low-resolution, chunky pixel art; assembling the viewport should be engine work, not manual compositing for each map location.
-- Native presentation is 480x270 pixels (16:9), with exact 4x scaling to 1920x1080 and nearest-neighbour rendering. Exact viewport and UI subdivision remain open.
+- Native presentation is 480x270 pixels (16:9), with exact 4x scaling to 1920x1080 and nearest-neighbour rendering. Reference layout: 320x200 perspective viewport upper left; 320x70 message/combat log below; 160x180 party region upper right (six 80x60 panels in 2x3 reference arrangement); 160x90 tactical region below, tentatively split into two 160x45 panels for navigation/system and contextual information. Dimensions are nominal allocations before internal borders/padding; six slots are a layout example, not a party-size limit. See UI_DESIGN.md.
 - Environmental art uses a consistent perspective geometry across games, with mixed environment sets and separately compositable decorations. The owner's initial art-production approach is a Unity capture scene with a camera at the final viewport resolution, antialiasing disabled and suitable lighting. Unity is an offline art tool, not a runtime dependency. See ART_PIPELINE.md.
 - Party-based play is essential. Characters have meaningful independent actions and timing. Both the player party and enemy groups can use formations, with multiple enemies sharing one grid cell and threats approaching from different directions. Formation-based protection, positional bonuses and adjacency-based abilities should be supported as optional game mechanics, not mandatory restrictions. Exact party sizes, formation slots and targeting rules remain open.
 - Moving one grid step or turning costs 10 TU. In non-combat the party advances directly without individual actor passes; elapsed simulation time still affects poison, torch consumption and other time-based systems. In combat movement/turning delays every party member equally. New combat from non-combat calculates opening initiative; additional threats in an ongoing combat do not reset the schedule. See TIMING_DESIGN.md for confirmed behavior and remaining edge cases.
@@ -31,7 +31,7 @@ Previous C# conventions to retain if confirmed: one class per file by default, f
 
 ## 2D perspective rendering (proposed)
 
-- Confirmed native render target: 480x270, 4x at 1920x1080, nearest-neighbour presentation. Integer scaling and aspect-ratio-preserving letterboxing on other displays are proposed. Exact viewport/UI dimensions remain open.
+- Confirmed native render target: 480x270, 4x at 1920x1080, nearest-neighbour presentation. Integer scaling and aspect-ratio-preserving letterboxing on other displays are proposed. Reference viewport is 320x200 (8:5); see UI_DESIGN.md for surrounding UI.
 - A deterministic compositor selects authored perspective slots from grid coordinates relative to the camera/party and facing. Supports near/far and left/center/right visible surfaces, openings, occlusion and back-to-front draw ordering. No 3D meshes, perspective projection or runtime 3D camera required.
 - Authored 2D layers for floor, ceiling/sky, front/side walls, doors/openings, edge fixtures, scenery, ground items, entities and effects. Support transparency and optional authored distance variants to preserve pixel art; scaling fallback and palette/light treatment to be decided.
 - Keep map geometry, visibility, collision and simulation separate from art asset IDs. Renderer should show the same authoritative map state that movement, LOS and interaction use.
@@ -60,7 +60,7 @@ Seeded dungeon generation, potentially multi-level; rooms/templates/corridors, e
 ## Open decisions before first commission
 
 - Remaining timing edge cases: movement command eligibility, encounter detection/disengagement, surprise calculation, idle actors, action preparation/recovery and pending timed actions at mode transitions (TIMING_DESIGN.md).
-- Perspective viewport dimensions, art slot geometry, visible depth/width, composition/occlusion, sprites and environmental lighting.
+- Perspective camera and art slot geometry, visible depth/width, composition/occlusion, sprites and environmental lighting; detailed UI controls and panel contents.
 - Grid cell/edge representation, map authoring workflow, automap and visibility, authored vs generated world layout.
 - Exact formation layouts, group capacity, target selection, engagement distances, shared vs personal inventory/resources, recruitment and character creation. See SPATIAL_COMBAT.md.
 - Exact CC0 SRD adaptation, stat/skill/feat definitions, combat rolls, time-unit costs, gear, magic/technology, advancement and optional rules.

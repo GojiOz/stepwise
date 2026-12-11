@@ -4,7 +4,7 @@ Status: living design, 2026-12-11. Not an implementation commission.
 
 ## Agreed direction
 
-- Pure 2D runtime composition at native 480x270 presentation. The first-person viewport occupies a smaller rectangle whose exact dimensions are still open. Nearest-neighbour scaling to the display.
+- Pure 2D runtime composition at native 480x270 presentation. The reference first-person viewport and Unity capture target are 320x200 pixels (8:5). See UI_DESIGN.md. Nearest-neighbour scaling to the display.
 - Consistent perspective geometry so different environment sets can share the same asset slots, renderer and spatial rules.
 - Mix environment sets in a single map: e.g. stone, cave, machinery, urban streets, exterior scenery. Do not bind the entire map to one art set.
 - Base surfaces with compositable decorations and fixtures rather than requiring every decoration to be baked into a different full wall. Doors, pipes, windows, switches, grime, banners, cracks and vegetation are examples; interaction state comes from simulation data, not image filenames.
@@ -12,7 +12,7 @@ Status: living design, 2026-12-11. Not an implementation commission.
 
 ## Proposed shared geometry contract
 
-Choose the viewport rectangle and establish a canonical reference grid before producing final assets. Record a versioned, engine-readable perspective specification shared by the compositor, reference templates and capture tools. Define camera position within a cell, eye height relative to cell size, aspect ratio, projection/FOV convention, horizon, near/far coverage, horizontal cell offsets, wall height, edge planes, canonical floor and ceiling planes, and placement/depth anchors for objects and actors. No values fixed yet. Grid world scale can differ by game (humans versus giant robots) while preserving normalized projection geometry.
+Use the agreed 320x200 capture dimensions and establish a canonical reference grid before producing final assets. Record a versioned, engine-readable perspective specification shared by the compositor, reference templates and capture tools. Define camera position within a cell, eye height relative to cell size, aspect ratio, projection/FOV convention, horizon, near/far coverage, horizontal cell offsets, wall height, edge planes, canonical floor and ceiling planes, and placement/depth anchors for objects and actors. No values fixed yet. Grid world scale can differ by game (humans versus giant robots) while preserving normalized projection geometry.
 
 Make the initial reference rig a straight corridor, side openings, corner, T-junction, room, end wall and exterior example. Capture reference full views to compare against actual layer composites. Test left/right and all four cardinal facings, nearby and far occlusion, and seams at mixed surfaces. Do not change projection independently between art sets.
 
@@ -34,7 +34,7 @@ A small capture automation tool could place selected geometry in each required s
 
 ## Open decisions
 
-- Exact viewport rectangle and aspect ratio on 480x270 canvas; party panels, log, command and initiative UI arrangement.
+- Exact internal UI styling and interactions (see UI_DESIGN.md); the reference viewport dimensions are settled.
 - Canonical camera projection/FOV, cell/wall/eye-height proportions, visible depth and lateral slots, and occlusion at open rooms and corners.
 - Full viewport transparent layers versus cropped assets and metadata, required slot inventory, door animation representation and optional sprite scaling.
 - Lighting style, transparency capture method, automated export and workbench scope. Owner's Unity rig is an intended experiment, not something already built or tested.
