@@ -7,7 +7,9 @@ Status: design exploration, 2026-12-11. This file records discussion, not a Code
 - Working title and repository: Stepwise.
 - Grid-based, first-person RPG with discrete movement and true turn-based simulation. The player can think indefinitely without in-game time passing.
 - Pure 2D perspective graphics, not a 3D world with a pixel filter. Classic Eye of the Beholder-style low-resolution, chunky pixel art; assembling the viewport should be engine work, not manual compositing for each map location.
-- Party-based play is essential. Characters have meaningful independent actions and timing. Exact party size, formation and movement rules remain open.
+- Native presentation is 480x270 pixels (16:9), with exact 4x scaling to 1920x1080 and nearest-neighbour rendering. Exact viewport and UI subdivision remain open.
+- Party-based play is essential. Characters have meaningful independent actions and timing. Exact party size and formation remain open.
+- Moving one grid step or turning costs 10 TU. In non-combat the party advances directly without individual actor passes; elapsed simulation time still affects poison, torch consumption and other time-based systems. In combat movement/turning delays every party member equally. New combat from non-combat calculates opening initiative; additional threats in an ongoing combat do not reset the schedule. See TIMING_DESIGN.md for confirmed behavior and remaining edge cases.
 - Initial initiative considers factors such as surprise and character speed. The chosen action determines how soon that entity can act again. Quick actions can occur more often than slow actions. See TIMING_DESIGN.md.
 - Use the existing CC0 Cities Without Number SRD as a mechanical foundation, adapted for the genre. Exact rules, data mappings and balance remain to be designed.
 - A purely procedural roguelike in this presentation is a particularly desirable game type, not just a decorative generator demo.
@@ -28,7 +30,7 @@ Previous C# conventions to retain if confirmed: one class per file by default, f
 
 ## 2D perspective rendering (proposed)
 
-- A low-resolution render target, nearest-neighbour presentation and integer scaling where feasible. Candidate native resolutions: 320x180 (6x at 1080p), 480x270 (4x, initial preference), 640x360 (3x). 1920x1080 presentation and exact native/viewport dimensions remain open.
+- Confirmed native render target: 480x270, 4x at 1920x1080, nearest-neighbour presentation. Integer scaling and aspect-ratio-preserving letterboxing on other displays are proposed. Exact viewport/UI dimensions remain open.
 - A deterministic compositor selects authored perspective slots from grid coordinates relative to the camera/party and facing. Supports near/far and left/center/right visible surfaces, openings, occlusion and back-to-front draw ordering. No 3D meshes, perspective projection or runtime 3D camera required.
 - Authored 2D layers for floor, ceiling/sky, front/side walls, doors/openings, edge fixtures, scenery, ground items, entities and effects. Support transparency and optional authored distance variants to preserve pixel art; scaling fallback and palette/light treatment to be decided.
 - Keep map geometry, visibility, collision and simulation separate from art asset IDs. Renderer should show the same authoritative map state that movement, LOS and interaction use.
@@ -52,8 +54,8 @@ Seeded dungeon generation, potentially multi-level; rooms/templates/corridors, e
 
 ## Open decisions before first commission
 
-- Party movement, exploration vs combat scheduling, entry/exit of encounters, surprise, idle actors and action preparation/recovery (TIMING_DESIGN.md).
-- Target native resolution, perspective viewport dimensions, art slot geometry, visible depth/width, composition/occlusion, sprites and environmental lighting.
+- Remaining timing edge cases: movement command eligibility, encounter detection/disengagement, surprise calculation, idle actors, action preparation/recovery and pending timed actions at mode transitions (TIMING_DESIGN.md).
+- Perspective viewport dimensions, art slot geometry, visible depth/width, composition/occlusion, sprites and environmental lighting.
 - Grid cell/edge representation, map authoring workflow, automap and visibility, authored vs generated world layout.
 - Party formation, target selection, enemy grouping and engagement distances, shared vs personal inventory/resources, recruitment and character creation.
 - Exact CC0 SRD adaptation, stat/skill/feat definitions, combat rolls, time-unit costs, gear, magic/technology, advancement and optional rules.

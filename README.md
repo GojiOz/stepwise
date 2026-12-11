@@ -7,7 +7,7 @@ A reusable, data-driven engine for classic grid-based, first-person, turn-based 
 ## Design notebook
 
 - [DESIGN.md](DESIGN.md): agreed direction, candidate architecture, and open decisions.
-- [TIMING_DESIGN.md](TIMING_DESIGN.md): continuous initiative and variable action-time scheduling, including unresolved party movement semantics.
+- [TIMING_DESIGN.md](TIMING_DESIGN.md): continuous initiative and variable action-time scheduling, including the agreed collective movement cost and exploration/combat transition.
 
 The notebook distinguishes user-confirmed decisions from proposals. Examples are illustrative, not content requirements or final balance values. Update the relevant design document as decisions are made; do not treat an open proposal as an implementation instruction.
 
