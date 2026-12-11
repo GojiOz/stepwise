@@ -35,6 +35,31 @@ Owner proposal: instead of individually capturing potentially dozens of floor an
 - Fixed camera-centred mid-wall geometry may permit a vertically flipped floor mask for the ceiling, but validate pixel ownership and rounding or capture separate masks. Changed projection, elevation, sloped surfaces or differing geometry require a compatible new mask. Lighting should not bake in neighbouring geometry/materials that may change at runtime; per-cell tint or authored variants remain candidates.
 - Owner estimates 35 or more positions per plane depending on view coverage. Actual count depends on final frustum and selected depth/lateral bounds and includes partially visible cells. The tool should derive occupied IDs from the agreed slot map rather than assume 35. Consider explicit fog/backdrop beyond the finite drawn range.
 
+## Candidate wall batching and automated tileset capture
+
+Owner proposal, 2026-12-12: extend planar ID-mask extraction to basic wall surfaces using separate capture passes, then automate the entire rig. This is a proposed production workflow, not a verified implementation or final slot count.
+
+### Side walls (parallel to view axis)
+
+- Use isolated parallel strips of grid-aligned wall segments, one on either side of the camera. Remove floor, ceiling, facing walls and unrelated objects from the capture pass or exclude them from rendering and lighting as appropriate. Each segment has a unique ID within a pass, including side, lateral boundary offset and forward cell index.
+- Mirror-eligible materials can use staggered pairs: pass 0 places left at the nearest central-strip boundary (offset 0) and right one tile farther out (offset 1); pass 1 places left at offset 2 and right at offset 3; subsequent passes advance both two cells. With 2m cells and centred camera, the lateral distance of boundary offset k is (k + 0.5) * 2m. Extract each visible segment, then horizontally reflect image and placement/coverage metadata to synthesize its opposite-side counterpart. Check exact pixel coverage and slot registration against actual reference captures. No mirror for directional text, asymmetric fixtures, baked directional lighting, nonmatching UVs or other materials requiring explicit handedness; provide a non-mirrored schedule capturing each offset on both sides instead.
+- Determine required offsets from final frustum and finite draw depth, including partial edge pixels and current-cell segments. Stop when all required visible slots have been covered, not based solely on visibility at the nearest depth. Keep same camera and rasterization for beauty and ID passes. Validate that segments in each batch do not mutually occlude required pixels; use additional isolated passes if necessary. No assumptions about number of required passes until geometry is settled.
+
+### Facing walls (perpendicular to view axis)
+
+- Capture one complete strip of front-facing walls across the supported lateral view at each required boundary depth, with the other planes hidden. Each strip contains independently identified grid-width wall segments; no facing wall at another depth can obscure them.
+- Owner's proposed starting schedule is six facing-wall captures, moving the strip one grid cell farther away each time. With a centred camera this can cover boundary depths at 0.5, 1.5, 2.5, 3.5, 4.5 and 5.5 cells from camera, subject to final depth convention. Mask extraction yields each visible lateral segment at each depth. Capture only the visible face toward the camera; map edge orientation determines which artwork is used.
+- Floor and ceiling each use one unobstructed full-plane pass per material as described above. Combined batches yield a complete basic environment surface set without manually capturing each position. Distinct masks per capture configuration are reusable across compatible material renders. Nonplanar objects, doors, protruding decorations and asymmetric geometry may need specialized passes and/or their own masks; do not imply basic wall masks can extract arbitrary silhouettes or overlapping objects.
+
+### Proposed Unity capture tools
+
+Two owner-proposed complementary helpers, potentially combined in a single editor window later:
+
+1. **Material replacement**: accept a chosen Material and explicitly selected floor, ceiling, side-wall or facing-wall parent GameObjects; apply it to intended child renderers. Support separate materials per surface category, so mixed surface sets can be generated independently. Define multi-material renderer policy and shared-material assignment without modifying source material assets unintentionally. Preview or explicit selection preferred; do not mutate unrelated objects.
+2. **Batch capture**: use serialized references to camera and the floor, ceiling, left wall, right wall and far/facing wall parent GameObjects, plus canonical geometry/capture plan and output directory. Enable only required groups, reposition strips to each specified offset/depth, capture at native 320x200, export lossless PNGs under deterministic names, and write a manifest describing projection version, pass IDs, surface types, slot mapping and reflection policy. Capture matching flat ID passes once for the geometry; reuse validated masks with future material captures. Restore initial transforms, active states, camera/render-target settings and any temporary materials after completion or failure. Do not require Unity at game runtime.
+
+An offline extractor consumes the captures and matching masks/manifest and produces the engine's registered transparent pieces or cropped PNG+offset equivalents. Validate coverage, duplicate/missing slots, exact mask colors, alignment, mirror registration and mixed-material assembly; provide reference preview and a clear error report. A one-click capture-to-extraction workflow is a desirable follow-on; first prove the process on a small material set and compare actual composites against Unity full-scene reference captures. Owner anticipates reducing hours of manual capture work to a few clicks and potentially under a minute of automated capture time; performance has not been measured.
+
 ## Proposed runtime art representation
 
 - Define art by surface/material style plus perspective slot and layer role. Keep art IDs distinct from collision, sight and interaction semantics. Resolve local floor, wall, ceiling, edge/door and fixture styles independently; allow different sides of an edge to display different styles if needed.
@@ -47,5 +72,5 @@ Owner proposal: instead of individually capturing potentially dozens of floor an
 
 - Exact internal UI styling and interactions (see UI_DESIGN.md); the reference viewport dimensions are settled.
 - Canonical camera projection/FOV, cell/wall/eye-height proportions, visible depth and lateral slots, and occlusion at open rooms and corners.
-- Full viewport transparent layers versus cropped assets and metadata, required slot inventory, door animation representation and optional sprite scaling. Validate the proposed planar ID-mask extraction workflow and coverage before making it the required art contract.
+- Full viewport transparent layers versus cropped assets and metadata, required slot inventory, door animation representation and optional sprite scaling. Validate planar and staggered side-wall/facing-wall ID-mask extraction, reflection eligibility and coverage before making them the required art contract.
 - Lighting style, transparency capture method, automated export and workbench scope. Owner's Unity rig is an intended experiment, not something already built or tested.
