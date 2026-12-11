@@ -8,7 +8,7 @@ Status: design exploration, 2026-12-11. This file records discussion, not a Code
 - Grid-based, first-person RPG with discrete movement and true turn-based simulation. The player can think indefinitely without in-game time passing.
 - Pure 2D perspective graphics, not a 3D world with a pixel filter. Classic Eye of the Beholder-style low-resolution, chunky pixel art; assembling the viewport should be engine work, not manual compositing for each map location.
 - Native presentation is 480x270 pixels (16:9), with exact 4x scaling to 1920x1080 and nearest-neighbour rendering. Exact viewport and UI subdivision remain open.
-- Party-based play is essential. Characters have meaningful independent actions and timing. Exact party size and formation remain open.
+- Party-based play is essential. Characters have meaningful independent actions and timing. Both the player party and enemy groups can use formations, with multiple enemies sharing one grid cell and threats approaching from different directions. Exact party sizes, formation slots and targeting rules remain open.
 - Moving one grid step or turning costs 10 TU. In non-combat the party advances directly without individual actor passes; elapsed simulation time still affects poison, torch consumption and other time-based systems. In combat movement/turning delays every party member equally. New combat from non-combat calculates opening initiative; additional threats in an ongoing combat do not reset the schedule. See TIMING_DESIGN.md for confirmed behavior and remaining edge cases.
 - Initial initiative considers factors such as surprise and character speed. The chosen action determines how soon that entity can act again. Quick actions can occur more often than slow actions. See TIMING_DESIGN.md.
 - Use the existing CC0 Cities Without Number SRD as a mechanical foundation, adapted for the genre. Exact rules, data mappings and balance remain to be designed.
@@ -48,6 +48,8 @@ Separate stable character identity and persistent progression from party grid po
 
 Forms can have differing visuals and capabilities without replacing persistent character identity. A combined vehicle/robot can be a separate controlled entity at an alternate map scale, with the original party retained/suspended and possible crew contributions. Define transition, clock and resource semantics later; do not duplicate party actions or invent a separate combat engine unnecessarily.
 
+For enemy grouping and directional combat, see [SPATIAL_COMBAT.md](SPATIAL_COMBAT.md).
+
 ## Procedural game direction (proposed)
 
 Seeded dungeon generation, potentially multi-level; rooms/templates/corridors, encounters, loot, traps, secret rooms and reachable key/lock placement. Same gameplay and renderer for handcrafted and generated maps. Consider full disposable roguelike runs, optional permanent death, or persistent party expeditions from authored hubs; configurable survival pressures (food/light/ammunition), recruitable characters, progression and deterministic seeds. No commitment yet to specific generator algorithms, persistence policies or scope.
@@ -57,7 +59,7 @@ Seeded dungeon generation, potentially multi-level; rooms/templates/corridors, e
 - Remaining timing edge cases: movement command eligibility, encounter detection/disengagement, surprise calculation, idle actors, action preparation/recovery and pending timed actions at mode transitions (TIMING_DESIGN.md).
 - Perspective viewport dimensions, art slot geometry, visible depth/width, composition/occlusion, sprites and environmental lighting.
 - Grid cell/edge representation, map authoring workflow, automap and visibility, authored vs generated world layout.
-- Party formation, target selection, enemy grouping and engagement distances, shared vs personal inventory/resources, recruitment and character creation.
+- Exact formation layouts, group capacity, target selection, engagement distances, shared vs personal inventory/resources, recruitment and character creation. See SPATIAL_COMBAT.md.
 - Exact CC0 SRD adaptation, stat/skill/feat definitions, combat rolls, time-unit costs, gear, magic/technology, advancement and optional rules.
 - Campaign/expedition structure, death, save/load, procedural generation priorities, game discovery, UI and tooling.
 - Technology/toolchain confirmation, first vertical slice and milestones. Keep the first commission narrow and playable; no milestone specifications yet.
